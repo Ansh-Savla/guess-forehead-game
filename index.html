@@ -11,35 +11,22 @@
       name="description"
       content="The forehead guessing game. One phone, one forehead, ninety seconds. Act it out or give clues and guess as many words as you can."
     />
-    <meta name="theme-color" content="#120c2a" />
+    <meta name="theme-color" content="#f5f5f7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Guess?" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
     <div id="app">
-      <div class="bg" aria-hidden="true">
-        <span class="orb o1"></span>
-        <span class="orb o2"></span>
-        <span class="orb o3"></span>
-        <span class="grain"></span>
-      </div>
-
       <!-- HOME -->
       <section class="screen is-active" data-screen="home">
         <header class="topbar">
-          <div class="brand-mini"><span class="dot"></span> Guess?</div>
+          <div class="brand-mini">Guess?</div>
           <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">
             <svg viewBox="0 0 24 24" class="ico-on">
               <path d="M4 9v6h4l5 4V5L8 9H4z" />
@@ -54,15 +41,7 @@
         </header>
 
         <div class="home">
-          <div class="floaters" aria-hidden="true">
-            <span class="fchip f1">Mango</span>
-            <span class="fchip f2">Shah Rukh Khan</span>
-            <span class="fchip f3">Chak De! India</span>
-            <span class="fchip f4">Butter chicken</span>
-            <span class="fchip f5">Ganesh Chaturthi</span>
-          </div>
-
-          <div class="badge">The forehead game</div>
+          <div class="eyebrow">The forehead game</div>
           <h1 class="logo">Guess<span class="q">?</span></h1>
           <p class="tagline">One phone. One forehead. Ninety seconds.</p>
 
@@ -124,6 +103,18 @@
               <button data-dur="90" class="is-on">90s</button>
               <button data-dur="120">120s</button>
             </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Controls</h2>
+              <span class="hint">How to mark a guess</span>
+            </div>
+            <div class="segmented two" id="ctrlSeg">
+              <button data-ctrl="tilt" class="is-on">Tilt phone</button>
+              <button data-ctrl="tap">Tap buttons</button>
+            </div>
+            <p class="panel-note" id="ctrlNote">Tilt up for correct, tilt down to skip. You'll calibrate once.</p>
           </section>
         </div>
 
@@ -248,13 +239,14 @@
       <!-- Calibration -->
       <div class="calib" id="calib" aria-hidden="true">
         <div class="calib-card">
-          <div class="calib-icon">
-            <svg viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M32 12v8M26 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <h3 class="calib-title" id="calibTitle">Tilt the phone up</h3>
-          <p class="calib-sub" id="calibSub">Hold it like you will play, then tip the top edge up and hold for a moment.</p>
+          <div class="level" id="calibLevel"><span class="level-dot" id="calibDot"></span></div>
+          <h3 class="calib-title" id="calibTitle">Hold the phone level</h3>
+          <p class="calib-sub" id="calibSub">Let the motion sensor settle, then tilt the top edge up and hold.</p>
           <div class="calib-bar"><i id="calibBar"></i></div>
-          <button class="btn ghost small" id="calibSkip">Skip setup</button>
+          <div class="calib-actions">
+            <button class="btn ghost small" id="calibRetry" hidden>Try again</button>
+            <button class="btn ghost small" id="calibTap">Use tap buttons</button>
+          </div>
         </div>
       </div>
 

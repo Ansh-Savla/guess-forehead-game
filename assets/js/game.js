@@ -45,7 +45,7 @@
 
   var S = {
     screen: "home",
-    settings: { sound: true, duration: 90 },
+    settings: { sound: true, duration: 90, controls: "tilt" },
     selected: {},
     players: [],
     turn: 0,
@@ -259,22 +259,25 @@
     var card = document.getElementById("wordCard");
     if (!el || !card || !text) return;
 
-    var maxW = Math.max(140, card.clientWidth * 0.84);
-    var maxH = Math.max(90, card.clientHeight * 0.68);
-    var size = Math.min(maxH * 0.92, 240);
+    var cs = getComputedStyle(card);
+    var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var maxW = Math.max(120, card.clientWidth - padX - 4);
+    var maxH = Math.max(80, card.clientHeight - padY - 4);
 
+    var size = Math.max(24, Math.min(maxH * 0.72, maxW * 0.3, 200));
     el.style.fontSize = size + "px";
+
     var guard = 0;
-    while (guard < 60) {
-      var sw = el.scrollWidth;
-      var sh = el.scrollHeight;
-      if (sw <= maxW && sh <= maxH) break;
-      var k = Math.min(maxW / Math.max(1, sw), maxH / Math.max(1, sh));
-      size = Math.max(22, size * Math.min(0.94, k * 0.985));
+    while (guard < 80) {
+      var r = el.getBoundingClientRect();
+      if (r.width <= maxW + 1 && r.height <= maxH + 1) break;
+      var k = Math.min(maxW / Math.max(1, r.width), maxH / Math.max(1, r.height));
+      size = Math.max(18, size * Math.min(0.95, k * 0.98));
       el.style.fontSize = size + "px";
       guard++;
     }
-    el.style.fontSize = Math.max(22, Math.floor(size)) + "px";
+    el.style.fontSize = Math.max(18, Math.floor(size)) + "px";
   }
 
   function nextWord() {
@@ -516,47 +519,93 @@
     if (bar) bar.style.width = Math.max(0, Math.min(100, v)) + "%";
   }
 
-  async function prepareSensors() {
-    if (!window.Tilt) {
-      S.tapMode = true;
-      return;
+  var calibToken = 0;
+
+  function setCalibUI(mode) {
+    var title = document.getElementById("calibTitle");
+    var sub = document.getElementById("calibSub");
+    var retry = document.getElementById("calibRetry");
+    if (mode === "level") {
+      title.textContent = "Hold the phone level";
+      sub.textContent =
+        "Let the motion sensor settle, then tilt the top edge up and hold.";
+      retry.hidden = true;
+    } else if (mode === "tilt") {
+      title.textContent = "Now tilt the top edge up";
+      sub.textContent = "Tilt up slowly and hold it there for a moment.";
+      retry.hidden = true;
+    } else if (mode === "success") {
+      title.textContent = "Got it";
+      sub.textContent = "Tilt up for correct, tilt down to skip.";
+      retry.hidden = true;
+    } else {
+      title.textContent = "No motion detected";
+      sub.textContent =
+        "Motion access may be blocked, or this device has no motion sensor. Allow motion access in your browser settings and try again, or use tap buttons.";
+      retry.hidden = false;
     }
-    var res = await Tilt.enable();
-    if (!res || !res.ok) {
-      S.tapMode = true;
-      return;
-    }
-    await wait(1200);
-    if (!Tilt.available) S.tapMode = true;
+  }
+
+  function setCalibProgress(v) {
+    var bar = document.getElementById("calibBar");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, v)) + "%";
+  }
+
+  function setCalibDot(x, y) {
+    var dot = document.getElementById("calibDot");
+    if (!dot) return;
+    var dx = Math.max(-1, Math.min(1, x / 26)) * 34;
+    var dy = Math.max(-1, Math.min(1, y / 26)) * 34;
+    dot.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+  }
+
+  function hideCalib() {
+    var calib = document.getElementById("calib");
+    calib.classList.remove("is-on");
+    calib.setAttribute("aria-hidden", "true");
   }
 
   async function runCalibration() {
-    if (S.tapMode) return;
+    var token = ++calibToken;
     var calib = document.getElementById("calib");
     calib.classList.add("is-on");
     calib.setAttribute("aria-hidden", "false");
+    setCalibUI("level");
     setCalibProgress(0);
+    setCalibDot(0, 0);
 
-    var int = setInterval(function () {
-      var d = Tilt._delta();
-      var mag = Math.sqrt(d.x * d.x + d.y * d.y);
-      setCalibProgress((mag / 26) * 100);
-    }, 80);
+    var stage = "level";
+    var raf = 0;
+    function loop() {
+      if (token !== calibToken) return;
+      var lvl = Tilt.getLevel();
+      setCalibDot(lvl.x, lvl.y);
+      setCalibProgress((lvl.mag / 22) * 100);
+      if (stage === "level" && lvl.mag > 8) {
+        stage = "tilt";
+        setCalibUI("tilt");
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    loop();
 
     var res = await Tilt.calibrate();
-    clearInterval(int);
-    setCalibProgress(100);
+    cancelAnimationFrame(raf);
+    if (token !== calibToken) return false;
 
     if (res) {
+      setCalibUI("success");
+      setCalibProgress(100);
+      setCalibDot(0, 0);
       S.calibrated = true;
-      calib.classList.remove("is-on");
-      calib.setAttribute("aria-hidden", "true");
-      await wait(180);
-    } else {
-      S.tapMode = true;
-      calib.classList.remove("is-on");
-      calib.setAttribute("aria-hidden", "true");
+      await wait(650);
+      if (token !== calibToken) return false;
+      hideCalib();
+      return true;
     }
+
+    setCalibUI("fail");
+    return false;
   }
 
   /* ---------------- countdown ---------------- */
@@ -574,7 +623,8 @@
       num.classList.remove("pop");
       void num.offsetWidth;
       num.classList.add("pop");
-      hint.textContent = n === 0 ? "Tilt up = correct" : "Get ready";
+      hint.textContent =
+        n === 0 ? (S.tapMode ? "Tap correct" : "Tilt up = correct") : "Get ready";
       if (window.SFX) SFX.countdown(n);
       buzz(n === 0 ? 30 : 12);
       i++;
@@ -601,15 +651,11 @@
     hint.style.display = S.tapMode ? "none" : "flex";
 
     if (!S.tapMode && window.Tilt) {
-      Tilt.rebase();
+      var lvl = Tilt.getLevel();
+      if (lvl.mag < 8) Tilt.rebase();
       Tilt.start({
         onCorrect: correct,
-        onSkip: skip,
-        onFallback: function () {
-          S.tapMode = true;
-          document.getElementById("tapControls").hidden = false;
-          hint.style.display = "none";
-        }
+        onSkip: skip
       });
     }
 
@@ -628,7 +674,7 @@
   function confetti() {
     var box = document.getElementById("confetti");
     box.innerHTML = "";
-    var colors = ["#f7c163", "#ff9d4d", "#4ade9b", "#8b7bff", "#ff5f7e", "#fff3d6"];
+    var colors = ["#007aff", "#34c759", "#ff3b30", "#8e8e93", "#5ac8fa", "#ffd60a"];
     for (var i = 0; i < 46; i++) {
       var s = document.createElement("i");
       s.style.left = Math.random() * 100 + "%";
@@ -706,6 +752,7 @@
     resetScores();
     S.turn = 0;
     S.started = true;
+    S.tapMode = S.settings.controls === "tap";
     buildDeck();
     save(STORE.players, S.players.map(function (p) { return p.name; }));
     showHandoff();
@@ -730,18 +777,36 @@
     }
     buzz(10);
     requestWake();
-    await goFullscreen();
 
+    // Call requestPermission synchronously, inside the tap gesture.
+    var motion = null;
+    if (S.settings.controls === "tilt" && window.Tilt && !S.tapMode) {
+      motion = Tilt.enable();
+    }
+
+    await goFullscreen();
     document.getElementById("btnReady").disabled = true;
     try {
-      // start sensor permission while we still hold the tap gesture
-      var sensors = prepareSensors();
-      await goFullscreen();
-      await sensors;
-      if (!S.calibrated && !S.tapMode) {
-        await runCalibration();
+      if (S.settings.controls === "tap") {
+        S.tapMode = true;
+        runCountdown();
+        return;
       }
-      runCountdown();
+
+      var res = motion ? await motion : { ok: false };
+      if (!res || !res.ok) {
+        S.tapMode = true;
+        runCountdown();
+        return;
+      }
+
+      if (S.calibrated) {
+        runCountdown();
+        return;
+      }
+
+      var ok = await runCalibration();
+      if (ok) runCountdown();
     } finally {
       document.getElementById("btnReady").disabled = false;
     }
@@ -765,6 +830,10 @@
       S.settings.duration = [60, 90, 120].indexOf(savedSettings.duration) >= 0
         ? savedSettings.duration
         : 90;
+      S.settings.controls = savedSettings.controls === "tap" ? "tap" : "tilt";
+    } else {
+      var touch = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
+      S.settings.controls = !touch || window.isSecureContext === false ? "tap" : "tilt";
     }
 
     var savedCats = load(STORE.cats, null);
@@ -802,6 +871,34 @@
         SFX.click();
       });
     });
+
+    $$("#ctrlSeg button").forEach(function (b) {
+      b.classList.toggle("is-on", b.getAttribute("data-ctrl") === S.settings.controls);
+      b.addEventListener("click", function () {
+        S.settings.controls = b.getAttribute("data-ctrl") === "tap" ? "tap" : "tilt";
+        $$("#ctrlSeg button").forEach(function (x) {
+          x.classList.toggle("is-on", x === b);
+        });
+        var note = document.getElementById("ctrlNote");
+        if (note) {
+          note.textContent =
+            S.settings.controls === "tap"
+              ? "Two big buttons: Correct on the right, Skip on the left."
+              : "Tilt up for correct, tilt down to skip. You'll calibrate once.";
+        }
+        save(STORE.settings, S.settings);
+        SFX.click();
+      });
+    });
+
+    (function () {
+      var note = document.getElementById("ctrlNote");
+      if (!note) return;
+      note.textContent =
+        S.settings.controls === "tap"
+          ? "Two big buttons: Correct on the right, Skip on the left."
+          : "Tilt up for correct, tilt down to skip. You'll calibrate once.";
+    })();
 
     document.getElementById("btnPlay").addEventListener("click", function () {
       SFX.unlock();
@@ -870,14 +967,27 @@
     });
 
     document.getElementById("btnReady").addEventListener("click", beginTurn);
-    document.getElementById("calibSkip").addEventListener("click", function () {
+    document.getElementById("calibTap").addEventListener("click", function () {
+      calibToken++;
+      if (window.Tilt) Tilt.cancelCalibrate();
+      S.settings.controls = "tap";
       S.tapMode = true;
       S.calibrated = true;
-      if (window.Tilt) Tilt.cancelCalibrate();
-      var c = document.getElementById("calib");
-      c.classList.remove("is-on");
-      c.setAttribute("aria-hidden", "true");
+      save(STORE.settings, S.settings);
+      hideCalib();
       SFX.click();
+      runCountdown();
+    });
+    document.getElementById("calibRetry").addEventListener("click", function () {
+      SFX.click();
+      if (window.Tilt && !Tilt.enabled) {
+        Tilt.enable().then(function (res) {
+          if (res && res.ok) runCalibration();
+          else setCalibUI("fail");
+        });
+      } else {
+        runCalibration();
+      }
     });
 
     document.getElementById("btnNext").addEventListener("click", function () {

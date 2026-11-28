@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Rung — One-Letter Word Ladder</title>
+    <meta
+      name="description"
+      content="Transform one English word into another, changing a single letter at each step."
+    />
+    <meta name="theme-color" content="#f6f1e7" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <div class="brand-text">
+            <h1 class="brand-title">Rung</h1>
+            <span class="brand-sub">Word Ladder</span>
+          </div>
+        </div>
+
+        <nav class="diff-pills" aria-label="Difficulty">
+          <button class="diff-pill" data-diff="easy" type="button">
+            <span>Easy</span>
+            <small>3</small>
+          </button>
+          <button class="diff-pill is-active" data-diff="medium" type="button">
+            <span>Med</span>
+            <small>4</small>
+          </button>
+          <button class="diff-pill" data-diff="hard" type="button">
+            <span>Hard</span>
+            <small>5</small>
+          </button>
+        </nav>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="btnHelp" type="button" aria-label="How to play" title="How to play (?)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M9.5 9.25a2.6 2.6 0 0 1 5.05.8c0 1.65-2.55 2.15-2.55 3.65" />
+              <circle cx="12" cy="17.2" r="0.7" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnStats" type="button" aria-label="Statistics" title="Statistics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19V11M12 19V5M19 19v-6" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnSound" type="button" aria-label="Toggle sound" title="Toggle sound">
+            <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5v5h4l4.5 4v-13L8 9.5H4z" />
+              <path d="M16 9a4.5 4.5 0 0 1 0 6" />
+              <path d="M18.8 6.5a8 8 0 0 1 0 11" />
+            </svg>
+            <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5v5h4l4.5 4v-13L8 9.5H4z" />
+              <path d="M16.5 9.5l4 5M20.5 9.5l-4 5" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnTheme" type="button" aria-label="Toggle theme" title="Switch theme">
+            <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+            <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- PUZZLE SUMMARY STRIP -->
+      <section class="puzzle-banner" aria-label="Puzzle Overview">
+        <div class="pair-display">
+          <span class="pair-word" id="bannerStart">COLD</span>
+          <span class="pair-arrow" aria-hidden="true">→</span>
+          <span class="pair-word is-goal" id="bannerEnd">WARM</span>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-label">Steps</span>
+            <span class="metric-val" id="stepCount">0</span>
+          </div>
+          <div class="metric-div" aria-hidden="true"></div>
+          <div class="metric">
+            <span class="metric-label">Par</span>
+            <span class="metric-val" id="parCount">4</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN LADDER STAGE -->
+      <main class="stage">
+        <div class="ladder-scroll" id="ladderScroll">
+          <div class="ladder" id="ladder" aria-live="polite"></div>
+        </div>
+
+        <!-- FIXED GOAL ANCHOR -->
+        <div class="goal-dock" id="goalDock"></div>
+
+        <!-- INLINE FEEDBACK -->
+        <div class="feedback-bar" aria-live="assertive">
+          <div class="feedback-pill" id="feedbackPill"></div>
+        </div>
+      </main>
+
+      <!-- ACTION CONTROLS -->
+      <section class="controls" aria-label="Game actions">
+        <button class="ctrl-btn" id="btnUndo" type="button" title="Undo last step (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
+          <span>Undo</span>
+        </button>
+
+        <button class="ctrl-btn" id="btnHint" type="button" title="Get a hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6M10 21h4" />
+            <path d="M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z" />
+          </svg>
+          <span>Hint</span>
+        </button>
+
+        <button class="ctrl-btn" id="btnReset" type="button" title="Restart this puzzle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Restart</span>
+        </button>
+
+        <button class="ctrl-btn" id="btnSolve" type="button" title="Reveal optimal solution">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" />
+            <circle cx="12" cy="12" r="2.7" />
+          </svg>
+          <span>Reveal</span>
+        </button>
+
+        <button class="ctrl-btn is-primary" id="btnNew" type="button" title="New puzzle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New</span>
+        </button>
+      </section>
+
+      <!-- ON-SCREEN KEYBOARD -->
+      <section class="keyboard" id="keyboard" aria-label="On-screen keyboard"></section>
+    </div>
+
+    <!-- VICTORY / SOLUTION MODAL -->
+    <div class="modal-backdrop" id="resultModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <button class="modal-close" data-close="resultModal" type="button" aria-label="Close">×</button>
+        <div class="result-badge" id="resultBadge">Optimal Chain</div>
+        <h2 class="modal-title" id="resultTitle">COLD → WARM</h2>
+        <p class="modal-subtitle" id="resultSubtitle">Solved in 4 steps (Par 4)</p>
+
+        <div class="chain-review" id="resultChain"></div>
+
+        <div class="optimal-box" id="optimalBox" hidden>
+          <div class="optimal-head">Optimal path (<span id="optimalPar"></span> steps)</div>
+          <div class="optimal-path" id="optimalPath"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" id="btnShare" type="button">Share Chain</button>
+          <button class="btn-primary" id="btnNextPuzzle" type="button">Next Puzzle →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div class="modal-backdrop" id="helpModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <button class="modal-close" data-close="helpModal" type="button" aria-label="Close">×</button>
+        <div class="result-badge">Guide</div>
+        <h2 class="modal-title" id="helpTitle">How to Play Rung</h2>
+        <div class="help-body">
+          <p>
+            Bridge the <strong>Start</strong> word to the <strong>Goal</strong> word one rung at a time.
+          </p>
+          <ul class="help-rules">
+            <li>Change <strong>exactly one letter</strong> per step.</li>
+            <li>Every rung must be a valid English word.</li>
+            <li>No repeating a word already in your chain.</li>
+            <li>Type the full next word and press <strong>Enter</strong>.</li>
+          </ul>
+
+          <div class="help-example">
+            <div class="ex-label">Example (4 steps)</div>
+            <div class="ex-chain">
+              <span>COLD</span>
+              <i>→</i>
+              <span>CO<b>R</b>D</span>
+              <i>→</i>
+              <span>C<b>A</b>RD</span>
+              <i>→</i>
+              <span><b>W</b>ARD</span>
+              <i>→</i>
+              <span class="is-goal">WAR<b>M</b></span>
+            </div>
+          </div>
+
+          <div class="help-shortcuts">
+            <span><kbd>A–Z</kbd> Type</span>
+            <span><kbd>Enter</kbd> Submit</span>
+            <span><kbd>⌫</kbd> Erase</span>
+            <span><kbd>Ctrl+Z</kbd> Undo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS MODAL -->
+    <div class="modal-backdrop" id="statsModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+        <button class="modal-close" data-close="statsModal" type="button" aria-label="Close">×</button>
+        <div class="result-badge">Record</div>
+        <h2 class="modal-title" id="statsTitle">Your Statistics</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="btnResetStats" type="button">Reset Stats</button>
+          <button class="btn-primary" data-close="statsModal" type="button">Keep Playing</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIRM REVEAL MODAL -->
+    <div class="modal-backdrop" id="confirmModal" hidden>
+      <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <button class="modal-close" data-close="confirmModal" type="button" aria-label="Close">×</button>
+        <div class="result-badge">Reveal Solution</div>
+        <h2 class="modal-title" id="confirmTitle">Show optimal path?</h2>
+        <p class="modal-subtitle">
+          Revealing the answer will end this puzzle and reset your current win streak.
+        </p>
+        <div class="modal-actions">
+          <button class="btn-secondary" data-close="confirmModal" type="button">Keep Trying</button>
+          <button class="btn-primary" id="btnConfirmReveal" type="button">Reveal Path</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/words.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
