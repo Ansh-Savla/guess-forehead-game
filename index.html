@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Guess? — The Forehead Game</title>
+    <meta
+      name="description"
+      content="The forehead guessing game. One phone, one forehead, ninety seconds. Act it out or give clues and guess as many words as you can."
+    />
+    <meta name="theme-color" content="#120c2a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Guess?" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="bg" aria-hidden="true">
+        <span class="orb o1"></span>
+        <span class="orb o2"></span>
+        <span class="orb o3"></span>
+        <span class="grain"></span>
+      </div>
+
+      <!-- HOME -->
+      <section class="screen is-active" data-screen="home">
+        <header class="topbar">
+          <div class="brand-mini"><span class="dot"></span> Guess?</div>
+          <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">
+            <svg viewBox="0 0 24 24" class="ico-on">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              <path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="ico-off">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              <path d="M17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="home">
+          <div class="floaters" aria-hidden="true">
+            <span class="fchip f1">Mango</span>
+            <span class="fchip f2">Shah Rukh Khan</span>
+            <span class="fchip f3">Chak De! India</span>
+            <span class="fchip f4">Butter chicken</span>
+            <span class="fchip f5">Ganesh Chaturthi</span>
+          </div>
+
+          <div class="badge">The forehead game</div>
+          <h1 class="logo">Guess<span class="q">?</span></h1>
+          <p class="tagline">One phone. One forehead. Ninety seconds.</p>
+
+          <div class="home-actions">
+            <button class="btn primary big" id="btnPlay">Start a match</button>
+            <button class="btn ghost" id="btnHow">How to play</button>
+          </div>
+
+          <div class="home-meta">
+            <span>Landscape</span><i></i><span>2–8 players</span><i></i><span>Works offline</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETUP -->
+      <section class="screen" data-screen="setup">
+        <header class="topbar">
+          <button class="icon-btn" id="btnBackHome" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="topbar-title">Set up your match</div>
+          <button class="icon-btn" id="soundBtn2" aria-label="Toggle sound">
+            <svg viewBox="0 0 24 24" class="ico-on">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              <path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="ico-off">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              <path d="M17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="setup-scroll">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Categories</h2>
+              <div class="mini-actions">
+                <button id="selAll">All</button>
+                <button id="selNone">None</button>
+              </div>
+            </div>
+            <div class="cat-grid" id="catGrid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Players</h2>
+              <span class="hint">2–8</span>
+            </div>
+            <div class="player-list" id="playerList"></div>
+            <button class="btn ghost small" id="addPlayer">+ Add player</button>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Round length</h2></div>
+            <div class="segmented" id="durSeg">
+              <button data-dur="60">60s</button>
+              <button data-dur="90" class="is-on">90s</button>
+              <button data-dur="120">120s</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="setup-foot">
+          <div class="setup-summary" id="setupSummary">0 categories · 0 words</div>
+          <button class="btn primary" id="btnStart">Start match</button>
+        </div>
+      </section>
+
+      <!-- HANDOFF -->
+      <section class="screen" data-screen="handoff">
+        <div class="handoff">
+          <div class="eyebrow">Pass the phone to</div>
+          <h2 class="handoff-name" id="handoffName">Player 1</h2>
+          <p class="handoff-sub">Screen faces you. Phone on their forehead.</p>
+          <div class="handoff-score" id="handoffScore"></div>
+          <button class="btn primary big" id="btnReady">I'm ready</button>
+          <button class="btn ghost small" id="btnQuit">End match</button>
+        </div>
+      </section>
+
+      <!-- COUNTDOWN -->
+      <section class="screen" data-screen="countdown">
+        <div class="countdown">
+          <div class="count-num" id="countNum">3</div>
+          <div class="count-hint" id="countHint">Get ready</div>
+        </div>
+      </section>
+
+      <!-- PLAYING -->
+      <section class="screen" data-screen="playing">
+        <div class="game-top">
+          <div class="chip player"><span class="chip-dot"></span><span id="hudPlayer">Player 1</span></div>
+
+          <div class="timer" id="timerWrap">
+            <svg viewBox="0 0 64 64" class="ring" aria-hidden="true">
+              <circle class="ring-bg" cx="32" cy="32" r="27"></circle>
+              <circle class="ring-fg" id="ringFg" cx="32" cy="32" r="27"></circle>
+            </svg>
+            <div class="timer-text" id="hudTime">1:30</div>
+          </div>
+
+          <div class="score">
+            <span id="hudScore">0</span>
+            <small>correct</small>
+          </div>
+        </div>
+
+        <div class="progress"><i id="progressBar"></i></div>
+
+        <div class="card-wrap">
+          <div class="word-card" id="wordCard">
+            <span class="word-text" id="wordText">Mango</span>
+          </div>
+          <div class="flash" id="flash"></div>
+          <div class="float-score" id="floatScore"></div>
+        </div>
+
+        <div class="game-foot">
+          <div class="gesture-hint" id="gestureHint">
+            <span class="g-up">↑ Correct</span>
+            <span class="g-sep"></span>
+            <span class="g-down">↓ Skip</span>
+          </div>
+          <div class="tap-controls" id="tapControls" hidden>
+            <button id="tapSkip" class="tap-btn skip">Skip</button>
+            <button id="tapCorrect" class="tap-btn correct">Correct</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROUND END -->
+      <section class="screen" data-screen="roundEnd">
+        <div class="result">
+          <div class="eyebrow">Time!</div>
+          <div class="big-score" id="endScore">0</div>
+          <div class="result-sub" id="endSub">correct</div>
+          <div class="result-stats" id="endStats"></div>
+          <button class="btn primary big" id="btnNext">Next player</button>
+          <button class="btn ghost small" id="btnEndMatch">End match</button>
+        </div>
+      </section>
+
+      <!-- FINAL -->
+      <section class="screen" data-screen="final">
+        <div class="final">
+          <div class="eyebrow">Final scores</div>
+          <h2 class="final-title" id="finalTitle">Winner</h2>
+          <div class="leaderboard" id="leaderboard"></div>
+          <div class="final-actions">
+            <button class="btn primary" id="btnAgain">Play again</button>
+            <button class="btn ghost" id="btnNewCats">New categories</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rotate prompt -->
+      <div class="rotate-overlay" id="rotateOverlay">
+        <div class="rotate-icon">
+          <svg viewBox="0 0 64 64"><rect x="18" y="10" width="28" height="44" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M26 46h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </div>
+        <div class="rotate-text">Rotate to landscape</div>
+        <div class="rotate-sub">This game is played sideways</div>
+      </div>
+
+      <!-- How to play modal -->
+      <div class="modal" id="howModal" aria-hidden="true">
+        <div class="modal-card">
+          <button class="modal-close" id="howClose" aria-label="Close">×</button>
+          <div class="eyebrow">How to play</div>
+          <h3 class="modal-title">Three steps, ninety seconds</h3>
+          <ol class="steps">
+            <li><b>One phone, one forehead.</b> The guesser holds the phone on their forehead, screen facing the actor.</li>
+            <li><b>Act or clue.</b> The actor gives clues without saying the word. <b>Tilt up</b> when it's guessed, <b>tilt down</b> to skip.</li>
+            <li><b>Most words wins.</b> Each player gets one turn. Highest score takes the match.</li>
+          </ol>
+          <div class="modal-note">Words are India-centric English. Categories are up to you.</div>
+          <button class="btn primary" id="howOk">Got it</button>
+        </div>
+      </div>
+
+      <!-- Calibration -->
+      <div class="calib" id="calib" aria-hidden="true">
+        <div class="calib-card">
+          <div class="calib-icon">
+            <svg viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M32 12v8M26 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 class="calib-title" id="calibTitle">Tilt the phone up</h3>
+          <p class="calib-sub" id="calibSub">Hold it like you will play, then tip the top edge up and hold for a moment.</p>
+          <div class="calib-bar"><i id="calibBar"></i></div>
+          <button class="btn ghost small" id="calibSkip">Skip setup</button>
+        </div>
+      </div>
+
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </div>
+
+    <script src="assets/js/words.js"></script>
+    <script src="assets/js/audio.js"></script>
+    <script src="assets/js/tilt.js"></script>
+    <script src="assets/js/game.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>
