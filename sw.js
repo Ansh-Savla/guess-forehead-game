@@ -1,5 +1,5 @@
 ﻿/* Offline-first service worker */
-var CACHE = "guess-v5";
+var CACHE = "guess-v6";
 var ASSETS = [
   "./",
   "./index.html",
@@ -82,6 +82,7 @@ self.addEventListener("fetch", function (e) {
     })
   );
 });
+
 
 
 

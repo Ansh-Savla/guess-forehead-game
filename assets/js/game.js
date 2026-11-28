@@ -528,11 +528,15 @@
     if (mode === "level") {
       title.textContent = "Hold the phone level";
       sub.textContent =
-        "Let the motion sensor settle, then tilt the top edge up and hold.";
+        "Let the motion sensor settle. You'll calibrate up and down in a moment.";
       retry.hidden = true;
-    } else if (mode === "tilt") {
-      title.textContent = "Now tilt the top edge up";
+    } else if (mode === "up") {
+      title.textContent = "Tilt the top edge up";
       sub.textContent = "Tilt up slowly and hold it there for a moment.";
+      retry.hidden = true;
+    } else if (mode === "down") {
+      title.textContent = "Now tilt it down";
+      sub.textContent = "Return to level, then tilt the top edge down and hold.";
       retry.hidden = true;
     } else if (mode === "success") {
       title.textContent = "Got it";
@@ -581,9 +585,15 @@
       var lvl = Tilt.getLevel();
       setCalibDot(lvl.x, lvl.y);
       setCalibProgress((lvl.mag / 22) * 100);
-      if (stage === "level" && lvl.mag > 8) {
-        stage = "tilt";
-        setCalibUI("tilt");
+
+      if (stage === "level" && lvl.mag > 8 && Tilt.calibPhase === "up") {
+        stage = "up";
+        setCalibUI("up");
+        setCalibProgress(0);
+      } else if (Tilt.calibPhase === "down" && stage !== "down") {
+        stage = "down";
+        setCalibUI("down");
+        setCalibProgress(0);
       }
       raf = requestAnimationFrame(loop);
     }
